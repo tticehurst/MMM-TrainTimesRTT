@@ -1,53 +1,24 @@
-{% if data.error %}
-  <p>{{data.error.message}}</p>
-{% else %}
-  {% if data.trainData %}
-    <div id="trainslisting">
-      <header class="module-header">{{data.trainData.location.name}}</header>
+{% if error %}
+  <p>{{ error }}</p>
+{% elif loaded %}
+  <div id="trainslisting">
+    <header class="module-header">{{ station }}</header>
 
+    {% if trains.length %}
       <table>
         <tbody>
-          {% if data.trainData.services %}
-            {% for i in range(0, config.amount) %}
-              {% set currentTrain = data
-                .trainData
-                .services[i] %}
-
-              {% if currentTrain.locationDetail %}
-                <tr>
-                  <td class="train-destination">{{currentTrain.locationDetail.destination[0].description}}</td>
-                  {% if not currentTrain.locationDetail.cancelReasonCode and currentTrain.serviceType === "train" %}
-                    <td class="traintime">{{currentTrain.locationDetail.gbttBookedArrival | trainTime}}</td>
-                    <td class="traintime">({{currentTrain.locationDetail.realtimeArrival | trainTime}})</td>
-                  {% else %}
-                    <td class="traintime">{{currentTrain.locationDetail.gbttBookedArrival | trainTime}}</td>
-                    <td></td>
-                  {% endif %}
-
-                  {% if currentTrain.locationDetail.cancelReasonCode %}
-                    <td class="status">
-                      <span class="darkred">Cancelled</span>
-                    </td>
-                  {% else %}
-                    {% set trainStatus = currentTrain.locationDetail.gbttBookedArrival | compareTime(currentTrain.locationDetail.realtimeArrival,currentTrian.serviceType) %}
-
-                    <td class="{{trainStatus.class}} status">
-                      {{trainStatus.text}}
-                    </td>
-
-                  {% endif %}
-                </tr>
-              {% endif %}
-            {% endfor %}
-
-          {% else %}
-            <span>
-              No services found for
-              {{data.trainData.location.crs}}
-            </span>
-          {% endif %}
+          {% for train in trains %}
+            <tr>
+              <td class="train-destination">{{ train.destination }}</td>
+              <td class="traintime">{{ train.booked }}</td>
+              <td class="traintime">{% if train.real %}({{ train.real }}){% endif %}</td>
+              <td class="{{ train.status.class }} status">{{ train.status.text }}</td>
+            </tr>
+          {% endfor %}
         </tbody>
       </table>
-    </div>
-  {% endif %}
+    {% else %}
+      <span>No services found for {{ crs }}</span>
+    {% endif %}
+  </div>
 {% endif %}

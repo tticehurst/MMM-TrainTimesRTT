@@ -27,10 +27,12 @@ module.exports = NodeHelper.create({
     return token;
   },
 
-  async fetchLocation(refreshToken, origin, force = false) {
+  async fetchLocation(refreshToken, origin, destination, force = false) {
     const accessToken = await this.getAccessToken(refreshToken, force);
+    const params = { code: `gb-nr:${origin}` };
+    if (destination) params.filterTo = destination;
     return axios.get(`${BASE_URL}/rtt/location`, {
-      params: { code: `gb-nr:${origin}` },
+      params,
       headers: { Authorization: `Bearer ${accessToken}` }
     });
   },
@@ -40,18 +42,21 @@ module.exports = NodeHelper.create({
 
     const data = {};
     const refreshToken = String(payload.token || "").trim().replace(/^["']|["']$/g, "");
-    console.log(`[trains] token length=${refreshToken.length}, origin=${payload.origin}`);
+    const destination = String(payload.destination || "").trim();
+    console.log(
+      `[trains] token length=${refreshToken.length}, origin=${payload.origin}, destination=${destination || "(any)"}`
+    );
 
     try {
       let res;
       try {
-        res = await this.fetchLocation(refreshToken, payload.origin);
+        res = await this.fetchLocation(refreshToken, payload.origin, destination);
       } catch (e) {
         const status = e.response && e.response.status;
         // Only retry if a minted token was rejected, not if the exchange itself failed
         if ([401, 403].includes(status) && !e.config.url.includes("get_access_token")) {
           delete this.cache[refreshToken];
-          res = await this.fetchLocation(refreshToken, payload.origin, true);
+          res = await this.fetchLocation(refreshToken, payload.origin, destination, true);
         } else {
           throw e;
         }

@@ -28,10 +28,11 @@
 | Option      | Description                                     | Example            |
 | ----------- | ----------------------------------------------- | ------------------ |
 | origin      | The station to get departures and arrivals from | `origin: "lds"`    |
-| username    | Your username for the RTT api                   | `username: "abcd"` |
-| password    | Your password for the RTT api                   | `password: "abcd"` |
+| destination | Optional: only show services that also call at this station (CRS code) | `destination: "LAC"` |
+| token       | Your refresh token for the RTT api              | `token: "abcd"`    |
 | amount      | The amount of trains to display                 | `amount: 5`        |
 | refreshTime | The minutes between each refresh                | `refreshTime: 5`   |
+| boardType   | Show `"arrivals"` or `"departures"`             | `boardType: "departures"` |
 
 ## Example
 

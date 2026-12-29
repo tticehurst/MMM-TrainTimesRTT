@@ -6,6 +6,7 @@ const BUS_MODES = ["BUS", "SCHEDULED_BUS", "REPLACEMENT_BUS"];
 Module.register("MMM-TrainTimesRTT", {
   defaults: {
     origin: "LDS",
+    destination: "",
     token: undefined,
     amount: 5,
     refreshTime: 5,
@@ -15,6 +16,7 @@ Module.register("MMM-TrainTimesRTT", {
   __getData() {
     this.sendSocketNotification("GetTrains", {
       origin: this.config.origin,
+      destination: this.config.destination,
       token: this.config.token
     });
   },
